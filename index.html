@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/Dese/Desktop/online%20exam/desu.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SmartExam PWA | Dynamic Timer (Questions → Minutes)</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3c72">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SmartExam">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif; }
+    body { background: linear-gradient(145deg, #eef2fa 0%, #e0e9f5 100%); min-height: 100vh; display: flex; flex-direction: column; padding: 0; }
+    .wrapper { max-width: 950px; margin: 0 auto; padding: 20px; flex: 1; }
+    .main-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 1rem 2rem; text-align: center; }
+    .main-header h1 { font-size: 1.8rem; }
+    .main-header p { font-size: 0.9rem; opacity: 0.9; margin-top: 5px; }
+    .main-footer { background: #1e293b; color: #cbd5e1; text-align: center; padding: 1rem; font-size: 0.8rem; margin-top: 2rem; }
+    .main-footer a { color: #f7b32b; text-decoration: none; }
+    .install-banner { background: #f7b32b; color: #1e293b; padding: 10px 16px; border-radius: 60px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .install-btn { background: #1e3c72; color: white; border: none; padding: 8px 18px; border-radius: 40px; font-weight: bold; cursor: pointer; }
+    .auth-container { background: white; border-radius: 2rem; box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25); max-width: 500px; margin: 40px auto; }
+    .auth-header { background: #1e3c72; color: white; padding: 1.5rem; text-align: center; border-radius: 2rem 2rem 0 0; }
+    .auth-body { padding: 2rem; }
+    .input-group { margin-bottom: 1.2rem; }
+    .input-group label { font-weight: 600; display: block; margin-bottom: 0.4rem; }
+    .input-group input { width: 100%; padding: 0.75rem 1rem; border-radius: 60px; border: 1px solid #cbd5e1; }
+    .auth-btn { background: #2a5298; color: white; width: 100%; padding: 0.75rem; border-radius: 60px; font-weight: bold; border: none; cursor: pointer; }
+    .switch-auth { text-align: center; margin-top: 1.2rem; }
+    .switch-auth a { color: #2a5298; cursor: pointer; font-weight: 600; }
+    .error-msg-auth { background: #ffe9e9; color: #d14545; padding: 0.6rem; border-radius: 40px; text-align: center; margin-bottom: 1rem; }
+    .exam-container { display: none; }
+    .hero { background: white; border-radius: 2rem; padding: 1.2rem 1.8rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px -8px rgba(0,0,0,0.1); }
+    .hero h2 { font-size: 1.4rem; color: #1e3c72; }
+    .logout-btn { background: #dc2626; padding: 0.4rem 1.2rem; border-radius: 40px; border: none; color: white; float: right; cursor: pointer; }
+    .exam-card { background: white; border-radius: 2rem; box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25); overflow: hidden; }
+    .exam-header { background: #f8fbff; padding: 1rem 1.5rem; border-bottom: 1px solid #e2edff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+    .student-info input { padding: 0.5rem 1rem; border-radius: 40px; border: 1px solid #cbd5e1; width: 200px; }
+    .timer-box { background: #1e293b; padding: 0.4rem 1.2rem; border-radius: 60px; color: white; font-family: monospace; font-size: 1.3rem; }
+    .question-panel { padding: 2rem; min-height: 320px; }
+    .question-text { font-size: 1.3rem; font-weight: 700; margin-bottom: 1.8rem; }
+    .options { display: flex; flex-direction: column; gap: 1rem; }
+    .option { display: flex; align-items: center; gap: 12px; background: #f9fafc; padding: 0.8rem 1.2rem; border-radius: 60px; border: 1px solid #e2e8f0; cursor: pointer; }
+    .nav-buttons { display: flex; justify-content: space-between; padding: 1rem 1.5rem; }
+    button { border: none; padding: 0.6rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: pointer; background: #2a5298; color: white; }
+    button:disabled { opacity: 0.5; }
+    #prevBtn { background: #e2e8f0; color: #1e293b; }
+    .submit-area { text-align: center; padding: 0 1.5rem 1.5rem; }
+    #submitExamBtn { background: #059669; }
+    .result-card { margin: 1rem; background: #f0f7ff; border-radius: 1.5rem; padding: 1.2rem; }
+    .upload-bar { background: #eef4ff; border-radius: 1rem; padding: 0.6rem 1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+    @media (max-width: 600px) { .question-text { font-size: 1.1rem; } .main-header h1 { font-size: 1.3rem; } }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <h1>📘 Kembata Zone Education</h1>
+    <p>DGSS smart online Exam </p>
+  </header>
+  <div class="wrapper">
+    <div id="installBanner" class="install-banner" style="display: none;">
+      <span>📲 Install SmartExam as an app</span>
+      <button id="installAppBtn" class="install-btn">Install</button>
+    </div>
+    <div id="authSection" class="auth-container" style="display: block;">
+      <div class="auth-header"><h2>Student Portal</h2><p>Sign in to take exam</p></div>
+      <div class="auth-body">
+        <div id="authError" class="error-msg-auth" style="display:none"></div>
+        <div id="loginForm">
+          <div class="input-group"><label>Username</label><input type="text" id="loginUsername"></div>
+          <div class="input-group"><label>Password</label><input type="password" id="loginPassword"></div>
+          <button class="auth-btn" id="loginBtn">Login</button>
+          <div class="switch-auth">No account? <a id="showSignup">Create one</a></div>
+        </div>
+        <div id="signupForm" style="display:none">
+          <div class="input-group"><label>Full Name</label><input type="text" id="signupFullname"></div>
+          <div class="input-group"><label>Username</label><input type="text" id="signupUsername"></div>
+          <div class="input-group"><label>Password</label><input type="password" id="signupPassword"></div>
+          <button class="auth-btn" id="signupBtn">Sign Up</button>
+          <div class="switch-auth">Have account? <a id="showLogin">Login</a></div>
+        </div>
+      </div>
+    </div>
+    <div id="examApp" class="exam-container" style="display: none;">
+      <div class="hero">
+        <h2>📝 Online Examination</h2>
+        <button id="logoutButton" class="logout-btn">Logout</button>
+      </div>
+      <div class="upload-bar">
+        <span>📂 Upload JSON Exam</span>
+        <div><input type="file" id="examUploader" accept=".json" style="display:none"><button id="uploadExamBtn" class="upload-btn" style="background:#2a5298;padding:6px 14px;">📁 Choose File</button> <span id="uploadStatus">14-question default</span></div>
+      </div>
+      <div class="exam-card">
+        <div class="exam-header">
+          <div class="student-info"><input type="text" id="studentName" placeholder="Your display name"></div>
+          <div class="timer-box">⏱️ <span id="timerDisplay">00:00</span></div>
+        </div>
+        <div class="question-panel" id="questionPanel"></div>
+        <div class="nav-buttons">
+          <button id="prevBtn" disabled="">◀ Previous</button>
+          <span id="qCounter">Q1 / 14</span>
+          <button id="nextBtn">Next ▶</button>
+        </div>
+        <div class="submit-area">
+          <button id="submitExamBtn">✅ Submit Exam</button>
+        </div>
+        <div id="resultArea"></div>
+      </div>
+    </div>
+  </div>
+  <footer class="main-footer">
+    <p>© 2018 Onlie exam Practice| Developed by Desalegn Boke | <a href="file:///C:/Users/Dese/Desktop/online%20exam/desu.html#">Support</a>Copy Right Reserved contact phone 0910004113 </p>
+  </footer>
+  <script>
+    // ------------------- PWA INSTALL -------------------
+    let deferredPrompt = null;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.style.display = 'flex';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBanner.style.display = 'none';
+        deferredPrompt = null;
+      }
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW failed:', err));
+    }
+    function generateManifest() {
+      const manifest = {
+        name: "SmartExam Pro",
+        short_name: "SmartExam",
+        start_url: ".",
+        display: "standalone",
+        theme_color: "#1e3c72",
+        background_color: "#eef2fa",
+        icons: [{ src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e3c72'/%3E%3Ctext x='50' y='67' font-size='50' text-anchor='middle' fill='white'%3E📘%3C/text%3E%3C/svg%3E", sizes: "any", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+      const manifestURL = URL.createObjectURL(manifestBlob);
+      const link = document.querySelector('link[rel="manifest"]');
+      if (link) link.href = manifestURL;
+    }
+    generateManifest();
+    const swCode = `self.addEventListener('install', event => { self.skipWaiting(); event.waitUntil(caches.open('exam-v1').then(cache => cache.addAll(['./']))); });
+self.addEventListener('fetch', event => { event.respondWith(caches.match(event.request).then(resp => resp || fetch(event.request))); });`;
+    const swBlob = new Blob([swCode], {type: 'application/javascript'});
+    const swUrl = URL.createObjectURL(swBlob);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(swUrl).catch(e => console.log("SW reg fail", e));
+    }
+
+    // ------------------- DYNAMIC TIMER (Questions → Minutes) -------------------
+    // Function: given number of questions, return time in seconds
+    // 20 questions → 20 minutes (1200 sec)
+    // 50 questions → 60 minutes (3600 sec)
+    // For other counts, linear interpolation between these two points
+    function getTimeInSeconds(questionCount) {
+      if (questionCount <= 20) {
+        // 20 questions → 20 min, less than 20 → same ratio (1 min per question)
+        return questionCount * 60;
+      } else if (questionCount >= 50) {
+        // 50 questions → 60 min, more than 50 → 60 min + extra? but clamp at 60 for fairness? Let's keep linear extrapolation
+        // Using slope from (20,20) to (50,60): minutes = (q-20)*(40/30) + 20 = (q-20)*1.3333 + 20
+        let minutes = (questionCount - 20) * (40/30) + 20;
+        return Math.min(3600, minutes * 60); // max 60 min for up to 50, but >50 also scales reasonably
+      } else {
+        // between 20 and 50
+        let minutes = (questionCount - 20) * (40/30) + 20;
+        return Math.round(minutes * 60);
+      }
+    }
+
+    // Default questions (14)
+    const DEFAULT_QUESTIONS = [
+      { text: "Which shortcut saves a document in MS-Word?", options: ["Ctrl+S", "Ctrl+P", "Ctrl+N", "Ctrl+O"], correct: 0 },
+      { text: "Default file extension of MS-Word?", options: [".docx", ".xlsx", ".pptx", ".txt"], correct: 0 },
+      { text: "Which feature shows print preview in Word?", options: ["Print Preview", "Page Layout", "Zoom", "Read Mode"], correct: 0 },
+      { text: "MS-Excel: Function to sum cells?", options: ["SUM()", "ADD()", "TOTAL()", "PLUS()"], correct: 0 },
+      { text: "What does $A$1 represent in Excel?", options: ["Absolute reference", "Relative reference", "Mixed", "Circular"], correct: 0 },
+      { text: "Best chart for trends over time in Excel?", options: ["Line Chart", "Pie Chart", "Bar Chart", "Area Chart"], correct: 0 },
+      { text: "PowerPoint: Start slideshow from first slide?", options: ["F5", "F9", "Shift+F5", "Ctrl+F5"], correct: 0 },
+      { text: "PowerPoint file extension?", options: [".pptx", ".ppt", ".ppsx", ".potx"], correct: 0 },
+      { text: "Which view rearranges slides as thumbnails?", options: ["Slide Sorter", "Normal View", "Reading View", "Outline View"], correct: 0 },
+      { text: "Purpose of 'Transition' in PowerPoint?", options: ["Animation between slides", "Text animation", "Image effects", "Sound effects"], correct: 0 },
+      { text: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer", "Home Tool"], correct: 0 },
+      { text: "CSS property to change text color?", options: ["text-color", "color", "font-color", "background-color"], correct: 1 },
+      { text: "What does JS stand for?", options: ["JavaSource", "Just Style", "JavaScript", "JollyScript"], correct: 2 },
+      { text: "Capital of France?", options: ["Berlin", "Madrid", "Paris", "Lisbon"], correct: 2 }
+    ];
+
+    let QUESTIONS = [...DEFAULT_QUESTIONS];
+    let currentIndex = 0;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let examSubmitted = false;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let currentUser = null;
+
+    // DOM elements
+    const authSection = document.getElementById('authSection');
+    const examApp = document.getElementById('examApp');
+    const questionPanel = document.getElementById('questionPanel');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitExamBtn = document.getElementById('submitExamBtn');
+    const resultArea = document.getElementById('resultArea');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const qCounter = document.getElementById('qCounter');
+    const studentNameInput = document.getElementById('studentName');
+
+    function formatTime(sec) {
+      let m = Math.floor(sec / 60);
+      let s = sec % 60;
+      return `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    }
+    function updateTimerUI() { timerDisplay.innerText = formatTime(timeLeft); }
+    function stopTimer() { if (timerInterval) clearInterval(timerInterval); timerInterval = null; }
+    function startTimer() {
+      if (timerInterval) stopTimer();
+      timerInterval = setInterval(() => {
+        if (examSubmitted) return;
+        if (timeLeft <= 1) {
+          timeLeft = 0;
+          updateTimerUI();
+          stopTimer();
+          if (!examSubmitted) submitExam(true);
+        } else {
+          timeLeft--;
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    // Set timer based on current number of questions
+    function setDynamicTimer() {
+      timeLeft = getTimeInSeconds(QUESTIONS.length);
+      updateTimerUI();
+      // Also show tooltip message in console / upload status briefly
+      let minutes = Math.floor(timeLeft / 60);
+      console.log(`Timer set: ${QUESTIONS.length} questions → ${minutes} minutes (${timeLeft} sec)`);
+    }
+
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    function renderCurrent() {
+      if (!QUESTIONS.length) return;
+      const q = QUESTIONS[currentIndex];
+      const selected = userAnswers[currentIndex];
+      let optsHtml = '';
+      q.options.forEach((opt, i) => {
+        optsHtml += `<label class="option"><input type="radio" name="qOpt" value="${i}" ${selected===i ? 'checked' : ''}><span>${escapeHtml(opt)}</span></label>`;
+      });
+      questionPanel.innerHTML = `<div class="question-text">${escapeHtml(q.text)}</div><div class="options">${optsHtml}</div>`;
+      const radios = document.querySelectorAll('input[name="qOpt"]');
+      radios.forEach(r => r.addEventListener('change', (e) => { if (!examSubmitted) userAnswers[currentIndex] = parseInt(e.target.value); }));
+      qCounter.innerText = `Q${currentIndex+1} / ${QUESTIONS.length}`;
+      prevBtn.disabled = (currentIndex === 0);
+      nextBtn.disabled = (currentIndex === QUESTIONS.length-1);
+    }
+
+    function goPrev() { if (currentIndex > 0) { currentIndex--; renderCurrent(); } }
+    function goNext() { if (currentIndex < QUESTIONS.length-1) { currentIndex++; renderCurrent(); } }
+
+    function submitExam(isAuto = false) {
+      if (examSubmitted) { if (!isAuto) showTempMsg("Exam already submitted. Reset to retake."); return; }
+      let allAnswered = userAnswers.every(a => a !== null);
+      if (!isAuto && !allAnswered) { showTempMsg("⚠️ Answer all questions before submitting."); return; }
+      examSubmitted = true;
+      stopTimer();
+      let score = 0;
+      let feedback = [];
+      for (let i = 0; i < QUESTIONS.length; i++) {
+        const isCor = (userAnswers[i] === QUESTIONS[i].correct && userAnswers[i] !== null);
+        if (isCor) score++;
+        const userText = userAnswers[i] !== null ? QUESTIONS[i].options[userAnswers[i]] : "No answer";
+        feedback.push({ q: QUESTIONS[i].text, user: userText, correct: QUESTIONS[i].options[QUESTIONS[i].correct], isCor });
+      }
+      let pct = Math.round((score / QUESTIONS.length) * 100);
+      let stud = studentNameInput.value.trim() || (currentUser?.fullname || "Student");
+      let html = `<div class="result-card"><h3>📊 Results</h3><div><strong>${escapeHtml(stud)}</strong> — ${score}/${QUESTIONS.length} (${pct}%)</div><div>${pct>=70?"🎉 Excellent!":pct>=50?"👍 Good! Review mistakes.":"📚 Keep learning."}</div><hr>`;
+      feedback.forEach((f,i) => {
+        html += `<div><strong>Q${i+1}:</strong> ${escapeHtml(f.q)}<br>${f.isCor?'✅':'❌'} Your: ${escapeHtml(f.user)} &nbsp; ✔ ${escapeHtml(f.correct)}</div><hr>`;
+      });
+      html += `<button id="resetAfterSubmit" style="background:#2a5298;margin-top:10px;">⟳ Reset Exam</button></div>`;
+      resultArea.innerHTML = html;
+      document.querySelectorAll('input[name="qOpt"]').forEach(r => r.disabled = true);
+      submitExamBtn.disabled = true;
+      document.getElementById('resetAfterSubmit')?.addEventListener('click', () => resetExam());
+    }
+
+    function resetExam() {
+      stopTimer();
+      examSubmitted = false;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      currentIndex = 0;
+      setDynamicTimer();      // recalc timer for current question count
+      resultArea.innerHTML = '';
+      submitExamBtn.disabled = false;
+      renderCurrent();
+      startTimer();
+    }
+
+    function showTempMsg(msg) {
+      let div = document.createElement('div');
+      div.className = 'error-msg-auth';
+      div.style.margin = '10px';
+      div.innerText = msg;
+      document.querySelector('.exam-card').prepend(div);
+      setTimeout(() => div.remove(), 3000);
+    }
+
+    function loadExamFromJSON(jsonData) {
+      try {
+        let newQ = JSON.parse(jsonData);
+        if (!Array.isArray(newQ) || newQ.length === 0) throw new Error("Empty array");
+        for (let q of newQ) {
+          if (!q.text || !Array.isArray(q.options) || q.options.length !== 4 || typeof q.correct !== 'number' || q.correct < 0 || q.correct > 3)
+            throw new Error("Invalid question format");
+        }
+        QUESTIONS = newQ;
+        let totalMinutes = Math.floor(getTimeInSeconds(QUESTIONS.length) / 60);
+        document.getElementById('uploadStatus').innerHTML = `✅ Loaded ${QUESTIONS.length} questions → ${totalMinutes} minutes`;
+        stopTimer();
+        examSubmitted = false;
+        userAnswers = new Array(QUESTIONS.length).fill(null);
+        currentIndex = 0;
+        setDynamicTimer();    // update time based on new question count
+        resultArea.innerHTML = '';
+        submitExamBtn.disabled = false;
+        renderCurrent();
+        startTimer();
+      } catch(e) {
+        document.getElementById('uploadStatus').innerHTML = `❌ ${e.message}`;
+        showTempMsg("Upload failed: "+e.message);
+      }
+    }
+
+    // ---------- AUTHENTICATION ----------
+    function getUsers() { return JSON.parse(localStorage.getItem('exam_users') || '[]'); }
+    function saveUsers(u) { localStorage.setItem('exam_users', JSON.stringify(u)); }
+    function login(u,p) {
+      let users = getUsers();
+      let found = users.find(x => x.username === u && x.password === p);
+      if (found) {
+        currentUser = found;
+        sessionStorage.setItem('loggedInUser', JSON.stringify({username: found.username, fullname: found.fullname}));
+        return true;
+      }
+      return false;
+    }
+    function signup(full, u, p) {
+      let users = getUsers();
+      if (users.find(x => x.username === u)) return { success: false, error: "Username exists" };
+      users.push({ username: u, password: p, fullname: full });
+      saveUsers(users);
+      return { success: true };
+    }
+    function logout() {
+      sessionStorage.removeItem('loggedInUser');
+      currentUser = null;
+      authSection.style.display = 'block';
+      examApp.style.display = 'none';
+      stopTimer();
+    }
+    function checkAutoLogin() {
+      let stored = sessionStorage.getItem('loggedInUser');
+      if (stored) {
+        currentUser = JSON.parse(stored);
+        authSection.style.display = 'none';
+        examApp.style.display = 'block';
+        initExamUI();
+        return true;
+      }
+      return false;
+    }
+
+    function initExamUI() {
+      QUESTIONS = [...DEFAULT_QUESTIONS];
+      let mins = Math.floor(getTimeInSeconds(QUESTIONS.length) / 60);
+      document.getElementById('uploadStatus').innerHTML = `14-question default → ${mins} minutes`;
+      userAnswers = new Array(QUESTIONS.length).fill(null);
+      currentIndex = 0;
+      examSubmitted = false;
+      setDynamicTimer();
+      renderCurrent();
+      resultArea.innerHTML = '';
+      submitExamBtn.disabled = false;
+      startTimer();
+      if (currentUser?.fullname) studentNameInput.placeholder = currentUser.fullname;
+    }
+
+    function bindAuthUI() {
+      const loginForm = document.getElementById('loginForm'), signupForm = document.getElementById('signupForm');
+      document.getElementById('showSignup').onclick = () => { loginForm.style.display = 'none'; signupForm.style.display = 'block'; };
+      document.getElementById('showLogin').onclick = () => { signupForm.style.display = 'none'; loginForm.style.display = 'block'; };
+      document.getElementById('loginBtn').onclick = () => {
+        let un = document.getElementById('loginUsername').value.trim();
+        let pw = document.getElementById('loginPassword').value;
+        if (!un || !pw) return showAuthErr("Enter credentials");
+        if (login(un, pw)) { authSection.style.display = 'none'; examApp.style.display = 'block'; initExamUI(); }
+        else showAuthErr("Invalid login");
+      };
+      document.getElementById('signupBtn').onclick = () => {
+        let full = document.getElementById('signupFullname').value.trim();
+        let un = document.getElementById('signupUsername').value.trim();
+        let pw = document.getElementById('signupPassword').value;
+        if (!full || !un || !pw) return showAuthErr("All fields required");
+        if (pw.length < 4) return showAuthErr("Password min 4 chars");
+        let res = signup(full, un, pw);
+        if (res.success) {
+          if (login(un, pw)) { authSection.style.display = 'none'; examApp.style.display = 'block'; initExamUI(); }
+          else showAuthErr("Auto-login error");
+        } else showAuthErr(res.error);
+      };
+    }
+    function showAuthErr(msg) {
+      let errDiv = document.getElementById('authError');
+      errDiv.innerText = msg;
+      errDiv.style.display = 'block';
+      setTimeout(() => errDiv.style.display = 'none', 3000);
+    }
+
+    function bindExamControls() {
+      prevBtn.onclick = goPrev;
+      nextBtn.onclick = goNext;
+      submitExamBtn.onclick = () => { if (!examSubmitted) submitExam(false); else showTempMsg("Already submitted"); };
+      document.getElementById('logoutButton').onclick = () => { stopTimer(); logout(); };
+      const fileInput = document.getElementById('examUploader');
+      document.getElementById('uploadExamBtn').onclick = () => fileInput.click();
+      fileInput.onchange = (e) => {
+        let f = e.target.files[0];
+        if (f) {
+          let r = new FileReader();
+          r.onload = ev => loadExamFromJSON(ev.target.result);
+          r.readAsText(f);
+        }
+        fileInput.value = '';
+      };
+    }
+
+    function init() {
+      bindAuthUI();
+      bindExamControls();
+      if (!checkAutoLogin()) {
+        authSection.style.display = 'block';
+        examApp.style.display = 'none';
+      } else {
+        authSection.style.display = 'none';
+        examApp.style.display = 'block';
+        initExamUI();
+      }
+    }
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("SW Registered"))
+    .catch(err => console.log(err));
+}
+
+init();
+  </script>
+
+
+</body></html>
