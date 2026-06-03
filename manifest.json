@@ -1,7 +1,10 @@
 {
-  "name": "SmartExam",
+  "name": "SmartExam PWA",
   "short_name": "SmartExam",
-  "start_url": "./",
+  "description": "SmartExam offline-capable exam app for students.",
+  "lang": "en-US",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "theme_color": "#1e3c72",
   "background_color": "#eef2fa",
@@ -14,7 +17,8 @@
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
