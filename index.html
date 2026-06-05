@@ -137,10 +137,14 @@
         setAppInstalled();
         return;
       }
+      if (!deferredPrompt) {
+        installPrompt.hidden = true;
+        return;
+      }
       installPrompt.hidden = false;
       installBtn.hidden = false;
       installStatus.hidden = true;
-      installBtn.disabled = !deferredPrompt;
+      installBtn.disabled = false;
     };
 
     window.addEventListener('beforeinstallprompt', (e) => {
