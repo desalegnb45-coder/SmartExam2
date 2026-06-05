@@ -122,12 +122,14 @@
     const installBtn = document.getElementById('installAppBtn');
     const installStatus = document.getElementById('installStatus');
 
+    const installPrompt = document.getElementById('installPrompt');
     const isAppInstalled = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     const setAppInstalled = () => {
+      installPrompt.hidden = true;
       installBtn.hidden = true;
-      installStatus.hidden = false;
       installBtn.disabled = true;
+      installStatus.hidden = true;
     };
 
     const updateInstallUI = () => {
@@ -135,6 +137,7 @@
         setAppInstalled();
         return;
       }
+      installPrompt.hidden = false;
       installBtn.hidden = false;
       installStatus.hidden = true;
       installBtn.disabled = !deferredPrompt;
