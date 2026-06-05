@@ -111,9 +111,9 @@
     <p>© 2018 Onlie exam Practice| Developed by Desalegn Boke | <a href="file:///C:/Users/Dese/Desktop/online%20exam/desu.html#">Support</a>Copy Right Reserved contact phone 0910004113 </p>
   </footer>
 
-  <div id="installPrompt" class="install-prompt" aria-live="polite">
-    <button id="installAppBtn" class="install-btn" type="button" disabled>📲 Install SmartExam</button>
-    <span id="installStatus" class="install-status" hidden>✅ App Installed</span>
+  <div id="installPrompt" class="install-prompt" aria-live="polite" style="display:none;">
+    <button id="installAppBtn" class="install-btn" type="button" disabled style="display:none;">📲 Install SmartExam</button>
+    <span id="installStatus" class="install-status" hidden style="display:none;">✅ App Installed</span>
   </div>
 
   <script>
@@ -126,10 +126,10 @@
     const isAppInstalled = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     const setAppInstalled = () => {
-      installPrompt.hidden = true;
-      installBtn.hidden = true;
+      installPrompt.style.display = 'none';
+      installBtn.style.display = 'none';
       installBtn.disabled = true;
-      installStatus.hidden = true;
+      installStatus.style.display = 'none';
     };
 
     const updateInstallUI = () => {
@@ -138,12 +138,12 @@
         return;
       }
       if (!deferredPrompt) {
-        installPrompt.hidden = true;
+        installPrompt.style.display = 'none';
         return;
       }
-      installPrompt.hidden = false;
-      installBtn.hidden = false;
-      installStatus.hidden = true;
+      installPrompt.style.display = 'flex';
+      installBtn.style.display = 'inline-flex';
+      installStatus.style.display = 'none';
       installBtn.disabled = false;
     };
 
